@@ -2,7 +2,7 @@
 
 # Remotion Short Video Skills
 
-**Bộ skill giúp AI agent tạo video dọc 9:16 về công nghệ: giải thích chủ đề, giới thiệu GitHub repo, so sánh hai lựa chọn và làm video từ nội dung có sẵn.**
+**Bộ skill giúp AI agent tạo video dọc 9:16 về công nghệ: giải thích chủ đề, giới thiệu GitHub repo, so sánh hai lựa chọn, làm video từ nội dung có sẵn và video giấy 3D.**
 
 [![Remotion](https://img.shields.io/badge/Remotion-v4-blue?style=for-the-badge&logo=react)](https://www.remotion.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
@@ -11,10 +11,11 @@
 
 **Tiếng Việt** · [English](README_ENG.md)
 
-<a href="#remotion-topic-explainer"><img src="assets/skill-topic-explainer.jpg" alt="remotion-topic-explainer: giải thích một chủ đề công nghệ" width="24%" /></a>
-<a href="#repo-to-video"><img src="assets/skill-repo-to-video.jpg" alt="repo-to-video: giới thiệu một GitHub repo" width="24%" /></a>
-<a href="#comparison-video"><img src="assets/skill-comparison-video.jpg" alt="comparison-video: so sánh hai lựa chọn" width="24%" /></a>
-<a href="#content-to-video"><img src="assets/skill-content-to-video.jpg" alt="content-to-video: làm video từ URL, file hoặc kịch bản" width="24%" /></a>
+<a href="#remotion-topic-explainer"><img src="assets/skill-topic-explainer.jpg" alt="remotion-topic-explainer: giải thích một chủ đề công nghệ" width="19%" /></a>
+<a href="#repo-to-video"><img src="assets/skill-repo-to-video.jpg" alt="repo-to-video: giới thiệu một GitHub repo" width="19%" /></a>
+<a href="#comparison-video"><img src="assets/skill-comparison-video.jpg" alt="comparison-video: so sánh hai lựa chọn" width="19%" /></a>
+<a href="#content-to-video"><img src="assets/skill-content-to-video.jpg" alt="content-to-video: làm video từ URL, file hoặc kịch bản" width="19%" /></a>
+<a href="#papercraft-video"><img src="assets/skill-papercraft-video.jpg" alt="papercraft-video: làm video giấy 3D có giọng đọc" width="19%" /></a>
 
 [Xem video mẫu trên TikTok](https://www.tiktok.com/@cuongit96/video/7680218859495804180) · [Xem trên Facebook Reels](https://facebook.com/reel/27974855735519825)
 

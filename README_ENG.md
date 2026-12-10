@@ -2,7 +2,7 @@
 
 # Remotion Short Video Skills
 
-**Skills that let AI agents create 9:16 vertical tech videos: explain a topic, showcase a GitHub repo, compare two options, or turn existing content into a video.**
+**Skills that let AI agents create 9:16 vertical tech videos: explain a topic, showcase a GitHub repo, compare two options, turn existing content into a video, or build a 3D paper world.**
 
 [![Remotion](https://img.shields.io/badge/Remotion-v4-blue?style=for-the-badge&logo=react)](https://www.remotion.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
@@ -11,10 +11,11 @@
 
 [Tiếng Việt](README.md) · **English**
 
-<a href="#remotion-topic-explainer"><img src="assets/skill-topic-explainer-en.jpg" alt="remotion-topic-explainer: explain a tech topic" width="24%" /></a>
-<a href="#repo-to-video"><img src="assets/skill-repo-to-video-en.jpg" alt="repo-to-video: showcase a GitHub repo" width="24%" /></a>
-<a href="#comparison-video"><img src="assets/skill-comparison-video-en.jpg" alt="comparison-video: compare two options" width="24%" /></a>
-<a href="#content-to-video"><img src="assets/skill-content-to-video-en.jpg" alt="content-to-video: make a video from a URL, file or script" width="24%" /></a>
+<a href="#remotion-topic-explainer"><img src="assets/skill-topic-explainer-en.jpg" alt="remotion-topic-explainer: explain a tech topic" width="19%" /></a>
+<a href="#repo-to-video"><img src="assets/skill-repo-to-video-en.jpg" alt="repo-to-video: showcase a GitHub repo" width="19%" /></a>
+<a href="#comparison-video"><img src="assets/skill-comparison-video-en.jpg" alt="comparison-video: compare two options" width="19%" /></a>
+<a href="#content-to-video"><img src="assets/skill-content-to-video-en.jpg" alt="content-to-video: make a video from a URL, file or script" width="19%" /></a>
+<a href="#papercraft-video"><img src="assets/skill-papercraft-video-en.jpg" alt="papercraft-video: make a narrated 3D paper video" width="19%" /></a>
 
 The sample videos are in Vietnamese.
 
