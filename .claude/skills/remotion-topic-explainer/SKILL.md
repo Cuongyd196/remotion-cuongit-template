@@ -14,6 +14,7 @@ Kỹ năng này giúp Claude tự động tạo các video ngắn 50–60 giây 
 2. **AI Voiceover**: Chọn provider qua `TTS_PROVIDER` trong `.env`:
    - `edge`: `edge-tts-universal` (online, miễn phí, không cần API key) - xuất `.mp3`.
    - `cit`: **CIT Voice Studio** (offline, giọng tiếng Việt chất lượng phòng thu) - xuất `.wav`/`.mp3`. Tải app tại [github.com/Cuongyd196/cit-voice-studio](https://github.com/Cuongyd196/cit-voice-studio), tài liệu API: `docs/cit-voice-studio.md`.
+   - `vbee`: **Vbee** (online, trả phí, cần API key) - xuất `.mp3`.
 3. **Đồng bộ Thời lượng Frame-Accurate**: Script tự động đo độ dài audio (MP3/WAV) và tính toán số frame chính xác (`durationInFrames`) cho từng phân cảnh.
 4. **Bố cục Chuẩn Mobile**:
    - **Thương hiệu kênh**: Huy hiệu `⚡ [CHANNEL_NAME]` ở đỉnh giữa (`top: 150px`), tránh thanh tìm kiếm của TikTok/Shorts.
@@ -27,7 +28,7 @@ Kỹ năng này giúp Claude tự động tạo các video ngắn 50–60 giây 
 
 Đảm bảo file `.env` tại thư mục gốc có các biến sau (đầy đủ xem `.env.example`):
 ```env
-TTS_PROVIDER=edge            # edge | cit
+TTS_PROVIDER=edge            # edge | cit | vbee
 TTS_OUTPUT_DIR=public/audio
 
 # Edge TTS (TTS_PROVIDER=edge)
@@ -46,6 +47,10 @@ CHANNEL_NAME="CƯỜNG IT"
 - App CIT Voice Studio phải đang mở. Script tự gọi `GET /health` trước khi sinh audio; nếu báo không kết nối được, nhắc người dùng mở app (hoặc tải tại [github.com/Cuongyd196/cit-voice-studio](https://github.com/Cuongyd196/cit-voice-studio)).
 - Lời thoại có thể chèn thẻ cảm xúc `[cười]`, `[thở dài]`, `[hắng giọng]` và thẻ nghỉ `[nghỉ 0.5s]` (không bị đọc thành tiếng). Không lạm dụng: tối đa 1 thẻ/cảnh.
 - Lỗi `400 Voice not found` = sai tên giọng (phân biệt dấu). Kiểm tra `CIT_TTS_VOICE`.
+
+**Khi `TTS_PROVIDER=vbee`** (trả phí theo ký tự):
+- Cần `VBEE_APP_ID` và `VBEE_ACCESS_TOKEN` trong `.env`. Thiếu thì báo người dùng, không tự đổi provider.
+- Chốt lời thoại với người dùng trước khi sinh giọng. Không chèn thẻ cảm xúc của CIT như `[cười]`.
 
 ---
 
@@ -70,7 +75,7 @@ Khi nhận lệnh: *"Tạo video giải thích về [Chủ đề X]"*, Claude th
 Soạn 6 câu thoại súc tích, tự nhiên, đánh trúng tâm lý người xem (mỗi câu 15-25 từ).
 
 ### Bước 2: Sinh Voiceover (provider theo `TTS_PROVIDER`)
-Tạo script `scripts/generate-<topic>-audio.ts` gọi `generateTopicVoices` từ `generate-tts.ts`, chạy `npx tsx scripts/generate-<topic>-audio.ts`. Audio lưu vào `public/audio/<TopicName>/` (`.mp3` với edge, `.wav` với cit), `manifest.json` sinh tự động. `src/<TopicName>/audioData.ts` chỉ được sinh khi thư mục `src/<TopicName>/` đã tồn tại, nên tạo thư mục này trước khi chạy script:
+Tạo script `scripts/generate-<topic>-audio.ts` gọi `generateTopicVoices` từ `generate-tts.ts`, chạy `npx tsx scripts/generate-<topic>-audio.ts`. Audio lưu vào `public/audio/<TopicName>/` (`.mp3` với edge và vbee, `.wav` với cit), `manifest.json` sinh tự động. `src/<TopicName>/audioData.ts` chỉ được sinh khi thư mục `src/<TopicName>/` đã tồn tại, nên tạo thư mục này trước khi chạy script:
 ```typescript
 import { generateTopicVoices } from "./generate-tts";
 
@@ -88,7 +93,7 @@ generateTopicVoices("<TopicName>", scenes).catch((error) => {
   process.exitCode = 1;
 });
 ```
-- Tuỳ chọn mỗi cảnh: `voice` (giọng của provider đang chọn), `rate`/`pitch`/`volume` (chỉ edge), `speed` 0.5-2.0 (chỉ cit).
+- Tuỳ chọn mỗi cảnh: `voice` (giọng của provider đang chọn), `rate`/`pitch`/`volume` (chỉ edge), `speed` (cit 0.5-2.0, vbee 0.25-1.9).
 - File đã tồn tại được dùng lại (cache). Muốn sinh lại sau khi sửa lời thoại hoặc đổi giọng, xoá file audio tương ứng trước.
 
 ### Bước 3: Tạo thư mục Component `src/<TopicName>/`

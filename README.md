@@ -41,7 +41,7 @@
 
 - **Năm skill độc lập:** mỗi skill dùng riêng được, xoá skill này không ảnh hưởng tới skill khác.
 - **Video bằng code:** dựng hình, chuyển động và bố cục bằng React và Remotion, nên dễ sửa và dùng lại.
-- **Hai lựa chọn giọng đọc:** Edge TTS (online, miễn phí) hoặc CIT Voice Studio (offline, giọng tiếng Việt).
+- **Ba lựa chọn giọng đọc:** CIT Voice Studio (offline, giọng tiếng Việt), Edge TTS (online, miễn phí) hoặc Vbee (online, trả phí).
 - **Thời lượng theo giọng đọc:** script đo độ dài từng file audio rồi tính số frame cho từng cảnh.
 - **Hiệu ứng âm thanh sẵn dùng:** tổng hợp bằng code, tự tránh chồng tiếng khi các âm quá gần nhau.
 - **Thiết kế cho điện thoại:** khổ 1080x1920, 30fps, phụ đề một dòng, frame đầu đủ nội dung để làm thumbnail.
@@ -71,7 +71,7 @@ Copy-Item .env.example .env
 Hai biến thường cần đổi trong `.env`:
 
 ```env
-TTS_PROVIDER=cit         # cit | edge
+TTS_PROVIDER=cit         # cit | edge | vbee
 CHANNEL_NAME="TÊN KÊNH"  # hiện trên huy hiệu ở đầu video
 ```
 
@@ -180,12 +180,14 @@ npx remotion render MoTrangWeb out/MoTrangWeb.mp4
 
 Chọn bằng biến `TTS_PROVIDER` trong `.env`.
 
-| | Edge TTS (`edge`) | CIT Voice Studio (`cit`) |
-| :--- | :--- | :--- |
-| Chạy ở đâu | Online | Offline, trên máy bạn |
-| Chi phí | Miễn phí, không cần API key | Miễn phí |
-| Cài thêm | Không | Có |
-| Định dạng | `.mp3` | `.wav` |
+| | CIT Voice Studio (`cit`, mặc định) | Edge TTS (`edge`) | Vbee (`vbee`) |
+| :--- | :--- | :--- | :--- |
+| Chạy ở đâu | Offline, trên máy bạn | Online | Online |
+| Chi phí | Miễn phí | Miễn phí, không cần API key | Trả phí, cần tài khoản và API key |
+| Cài thêm | Có | Không | Không |
+| Định dạng | `.wav` | `.mp3` | `.mp3` |
+
+Khi đổi giọng hoặc đổi dịch vụ, hãy xoá audio cũ trong `public/audio/<TenVideo>/` rồi sinh lại.
 
 **Edge TTS**
 
@@ -207,6 +209,21 @@ CIT_TTS_VOICE=Hải Đăng
 ```
 
 Danh sách giọng và tham số API: [docs/cit-voice-studio.md](docs/cit-voice-studio.md).
+
+**Vbee**
+
+1. Đăng ký tài khoản tại [vbee.vn](https://vbee.vn/?aff=cuongit96) (link giới thiệu của tác giả).
+2. Vào [studio.vbee.vn/apps](https://studio.vbee.vn/apps), tạo ứng dụng để lấy App ID và Token. Token hết hạn theo thời gian bạn chọn lúc tạo.
+3. Đặt trong `.env`:
+
+```env
+TTS_PROVIDER=vbee
+VBEE_APP_ID=app_id_của_bạn
+VBEE_ACCESS_TOKEN=token_của_bạn
+VBEE_VOICE=hn_female_ngochuyen_full_48k-fhg
+```
+
+`VBEE_VOICE` là mã giọng, xem và nghe thử tại [Vbee Studio](https://studio.vbee.vn). Tài liệu API: [vbee.vn/api-docs](https://vbee.vn/api-docs). Vbee tính phí theo số ký tự, nên hãy chốt lời thoại trước khi sinh giọng. Xem giá tại [vbee.vn/pricing](https://vbee.vn/pricing).
 
 ## 5. Hiệu ứng âm thanh
 
@@ -286,6 +303,8 @@ Kết quả render và dữ liệu nghiên cứu nằm trong `out/`, thư mục 
 | Edge TTS báo `403` | Máy chủ Edge từ chối yêu cầu. Thử lại ở mạng khác, hoặc chuyển sang `TTS_PROVIDER=cit`. |
 | Không kết nối được CIT Voice Studio | Mở ứng dụng, rồi kiểm tra `CIT_TTS_BASE_URL`. |
 | `400 Voice not found` | Sai tên giọng, tên có phân biệt dấu. Kiểm tra `CIT_TTS_VOICE`. |
+| `TTS_PROVIDER=vbee needs VBEE_APP_ID...` | Điền `VBEE_APP_ID` và `VBEE_ACCESS_TOKEN` vào `.env`. |
+| `Vbee HTTP 401` | Sai App ID, sai token hoặc token hết hạn. Tạo ứng dụng mới trên Vbee để lấy lại. |
 | Sửa lời thoại nhưng giọng không đổi | File audio cũ đang được dùng lại. Xoá file của cảnh đó rồi sinh lại. |
 | Một từ bị đọc sai hoặc đọc lặp | Viết lại câu để bỏ từ đó khỏi lời thoại, vẫn giữ trên màn hình. Hay gặp với tên tiếng Anh kèm số. |
 | `papercraft skill not found` | Chạy `npx skills add xikhar/papercraft` tại thư mục repo. |

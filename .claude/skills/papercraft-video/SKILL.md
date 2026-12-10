@@ -10,7 +10,7 @@ Tạo video dọc 1080x1920, 30fps, 30-60s: một thế giới bằng giấy d�
 Skill này nối hai phần:
 
 - **[papercraft](https://github.com/xikhar/papercraft)** (tác giả Shikhar, giấy phép MIT): dựng và render phim giấy kèm nhạc.
-- **Template này:** giọng đọc (CIT Voice Studio hoặc Edge TTS), phụ đề, ghép video bằng Remotion.
+- **Template này:** giọng đọc (CIT Voice Studio, Edge TTS hoặc Vbee), phụ đề, ghép video bằng Remotion.
 
 `<Name>` là tên video dạng PascalCase không dấu, chỉ gồm chữ và số, ví dụ `QuanCaPhe`.
 
@@ -21,7 +21,7 @@ Skill này nối hai phần:
 | Skill papercraft | Có `papercraft/SKILL.md` trong `.claude/skills/`, `.agents/skills/` của repo hoặc của thư mục home | `npx skills add xikhar/papercraft` |
 | uv | `uv --version` | [Hướng dẫn cài uv](https://docs.astral.sh/uv/getting-started/installation/) |
 | `.env` | Có file `.env` | Chép từ `.env.example` |
-| Giọng đọc | `TTS_PROVIDER=cit`: gọi `<CIT_TTS_BASE_URL>/health` phải trả `"status":"ok"` | Nhắc người dùng mở CIT Voice Studio và kiểm tra cổng, hoặc đổi sang `TTS_PROVIDER=edge` |
+| Giọng đọc | `TTS_PROVIDER=cit`: gọi `<CIT_TTS_BASE_URL>/health` phải trả `"status":"ok"`. `TTS_PROVIDER=vbee`: `.env` phải có `VBEE_APP_ID` và `VBEE_ACCESS_TOKEN` | Nhắc người dùng mở CIT Voice Studio và kiểm tra cổng, hoặc đổi sang `TTS_PROVIDER=edge` |
 
 Thiếu phần nào thì báo người dùng và hỏi trước khi cài.
 

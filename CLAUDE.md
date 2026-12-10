@@ -43,7 +43,7 @@ npx remotion render <Name> out/<Name>.mp4
 - **Skill có hai bản:** `.claude/skills/` (Claude Code) và `.agents/skills/` (Codex, Antigravity). Sửa một bên thì sửa cả bên kia.
 - **README có hai bản:** `README.md` và `README_ENG.md`, cập nhật cùng lúc.
 - **Papercraft là skill bên ngoài** (xikhar/papercraft, giấy phép MIT), người dùng tự cài bằng `npx skills add xikhar/papercraft` và cần thêm uv. Không commit mã của nó vào repo.
-- **Giọng đọc** chọn bằng `TTS_PROVIDER` trong `.env`: `cit` (phải mở CIT Voice Studio trước) hoặc `edge`. Audio đã có được dùng lại, nên khi đổi giọng phải xoá `public/audio/<Name>/` rồi sinh lại.
+- **Giọng đọc** chọn bằng `TTS_PROVIDER` trong `.env`: `cit` (mặc định, phải mở CIT Voice Studio trước), `edge` hoặc `vbee` (trả phí, chỉ dùng khi người dùng đã chọn). Audio đã có được dùng lại, nên khi đổi giọng phải xoá `public/audio/<Name>/` rồi sinh lại.
 - **Phụ đề** một dòng, đúng chính tả, đủ dấu. Phiên âm cho giọng đọc (build → biu, AI → ây ai) chỉ nằm trong `say` của video giấy, không hiện lên màn hình.
 - **Nội dung:** không bịa số liệu. Không dùng nhân vật, logo hay nhạc có bản quyền khi chưa được phép.
 - **Trước khi báo xong:** chạy `npm run lint`, chụp và xem frame 0 cùng một frame ở mỗi cảnh. Agent không nghe được tiếng, nên nhờ người dùng nghe lại.

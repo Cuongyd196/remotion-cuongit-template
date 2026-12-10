@@ -122,7 +122,7 @@ export const sceneCaptions: string[] = [
 
 ## Bước 4: Sinh giọng đọc
 
-Provider chọn qua `TTS_PROVIDER` trong `.env`: `edge` (online, miễn phí, xuất `.mp3`) hoặc `cit` (CIT Voice Studio, offline, xuất `.wav`). Với `cit`, gọi `GET /health` tại `CIT_TTS_BASE_URL` trước. Không trả lời thì nhắc người dùng mở app, không tự đổi provider.
+Provider chọn qua `TTS_PROVIDER` trong `.env`: `edge` (online, miễn phí, xuất `.mp3`), `cit` (CIT Voice Studio, offline, xuất `.wav`) hoặc `vbee` (Vbee, online, xuất `.mp3`, trả phí theo ký tự: chốt lời thoại trước khi sinh giọng, cần `VBEE_APP_ID` và `VBEE_ACCESS_TOKEN`). Với `cit`, gọi `GET /health` tại `CIT_TTS_BASE_URL` trước. Không trả lời thì nhắc người dùng mở app, không tự đổi provider.
 
 Tạo thư mục `src/<TopicName>/` trước, vì `audioData.ts` chỉ được sinh khi thư mục này đã có. Tạo `scripts/generate-<topic>-audio.ts` rồi chạy `npx tsx scripts/generate-<topic>-audio.ts`:
 

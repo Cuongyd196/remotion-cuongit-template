@@ -8,7 +8,7 @@ dotenv.config();
 export interface SceneItem {
   id: string;
   text: string;
-  /** Voice of the active provider (Edge: "vi-VN-HoaiMyNeural", CIT: "Hải Đăng") */
+  /** Voice of the active provider (Edge: "vi-VN-HoaiMyNeural", CIT: "Hải Đăng", Vbee: voice code) */
   voice?: string;
   /** Edge TTS only */
   rate?: string;
@@ -16,7 +16,7 @@ export interface SceneItem {
   pitch?: string;
   /** Edge TTS only */
   volume?: string;
-  /** CIT Voice Studio only: speech speed 0.5 - 2.0 (overrides CIT_TTS_SPEED) */
+  /** CIT Voice Studio and Vbee: speech speed (overrides CIT_TTS_SPEED / VBEE_SPEED) */
   speed?: number;
 }
 
@@ -43,14 +43,15 @@ export interface SpeechResult {
   durationInFrames: number;
 }
 
-export type TtsProvider = "edge" | "cit";
+export type TtsProvider = "edge" | "cit" | "vbee";
 
 /**
- * Reads TTS_PROVIDER from .env: "edge" (default, edge-tts-universal) or "cit" (CIT Voice Studio)
+ * Reads TTS_PROVIDER from .env: "edge" (default, edge-tts-universal), "cit" (CIT Voice Studio) or "vbee" (Vbee, paid)
  */
 export function getTtsProvider(): TtsProvider {
   const provider = (process.env.TTS_PROVIDER || "edge").trim().toLowerCase();
   if (provider === "cit" || provider === "cit-voice-studio") return "cit";
+  if (provider === "vbee") return "vbee";
   if (provider !== "edge") {
     console.warn(`⚠️ Unknown TTS_PROVIDER "${provider}", falling back to "edge"`);
   }
@@ -195,9 +196,14 @@ export async function generateSpeechToFile(
     fs.mkdirSync(dir, { recursive: true });
   }
 
-  return getTtsProvider() === "cit"
-    ? generateCitSpeechToFile(text, outputPath, options)
-    : generateEdgeSpeechToFile(text, outputPath, options);
+  switch (getTtsProvider()) {
+    case "cit":
+      return generateCitSpeechToFile(text, outputPath, options);
+    case "vbee":
+      return generateVbeeSpeechToFile(text, outputPath, options);
+    default:
+      return generateEdgeSpeechToFile(text, outputPath, options);
+  }
 }
 
 /**
@@ -371,6 +377,122 @@ export async function generateCitSpeechToFile(
   throw lastError;
 }
 
+// ==============================================================================
+// Vbee (paid online API, bring your own account - docs: https://vbee.vn/api-docs)
+// ==============================================================================
+
+const VBEE_API_URL = "https://api.vbee.vn/v1/tts";
+const VBEE_DEFAULT_VOICE = "hn_female_ngochuyen_full_48k-fhg";
+const VBEE_POLL_MS = 2000;
+
+interface VbeeResponse {
+  requestId?: string;
+  status?: string; // PROCESSING, COMPLETED, FAILED
+  audioLink?: string;
+  error?: { code?: string; message?: string };
+}
+
+/** An error that asking again will not fix */
+class VbeeError extends Error {}
+
+function getVbeeVoice(): string {
+  return process.env.VBEE_VOICE?.trim() || VBEE_DEFAULT_VOICE;
+}
+
+/**
+ * Vbee is paid, so missing keys are an error rather than a silent switch to another provider
+ */
+export function getVbeeCredentials(): { appId: string; accessToken: string } {
+  const appId = process.env.VBEE_APP_ID?.trim();
+  const accessToken = process.env.VBEE_ACCESS_TOKEN?.trim();
+  if (!appId || !accessToken) {
+    throw new VbeeError("TTS_PROVIDER=vbee needs VBEE_APP_ID and VBEE_ACCESS_TOKEN in .env");
+  }
+  return { appId, accessToken };
+}
+
+async function callVbee(url: string, body?: unknown): Promise<VbeeResponse> {
+  const { appId, accessToken } = getVbeeCredentials();
+  const res = await fetch(url, {
+    method: body ? "POST" : "GET",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}`, "App-Id": appId },
+    body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(30000),
+  });
+  const raw = await res.text();
+  let data: VbeeResponse = {};
+  try {
+    data = JSON.parse(raw) as VbeeResponse;
+  } catch {
+    // Gateway errors come back as HTML
+  }
+  if (!res.ok || data.error) {
+    const hint = res.status === 401 ? " - check VBEE_APP_ID and VBEE_ACCESS_TOKEN, the token may have expired" : "";
+    const message = `Vbee HTTP ${res.status}: ${data.error?.message || data.error?.code || res.statusText}${hint}`;
+    // 4xx (bad key, unknown voice, out of credit...) won't fix itself, except 429
+    throw res.status < 500 && res.status !== 429 ? new VbeeError(message) : new Error(message);
+  }
+  return data;
+}
+
+/**
+ * Generate speech file for a single text using Vbee: submit the text, poll until it is done, download the MP3
+ */
+export async function generateVbeeSpeechToFile(
+  text: string,
+  outputPath: string,
+  options?: SpeechOptions
+): Promise<SpeechResult> {
+  const timeoutMs = (parseOptionalNumber(process.env.VBEE_TIMEOUT_SEC) ?? 120) * 1000;
+
+  // Submitted once, never retried: Vbee charges per character, so a retry could be billed twice
+  const { requestId } = await callVbee(VBEE_API_URL, {
+    text,
+    mode: "async", // "sync" is limited to 300 characters
+    voiceCode: options?.voice || getVbeeVoice(),
+    outputFormat: "mp3",
+    speed: options?.speed ?? parseOptionalNumber(process.env.VBEE_SPEED) ?? 1.0,
+    // Required in async mode. This script polls instead, so nothing needs to listen there
+    webhookUrl: "https://example.com/vbee-callback",
+  });
+  if (!requestId) throw new VbeeError("Vbee did not return a requestId");
+
+  const deadline = Date.now() + timeoutMs;
+  let lastError: unknown;
+  let audioBuffer: Buffer | undefined;
+  while (!audioBuffer) {
+    if (Date.now() > deadline) {
+      throw new Error(
+        `Vbee request ${requestId} was not ready after ${timeoutMs / 1000}s${lastError ? ` (${(lastError as Error)?.message || lastError})` : ""}`
+      );
+    }
+    await new Promise((r) => setTimeout(r, VBEE_POLL_MS));
+    try {
+      const { status, audioLink } = await callVbee(`${VBEE_API_URL}/requests/${requestId}`);
+      if (status === "FAILED") throw new VbeeError(`Vbee could not voice request ${requestId}`);
+      if (status !== "COMPLETED" || !audioLink) continue;
+      // The link expires after 3 minutes (each poll returns a new one) and points at file storage: no token there
+      const res = await fetch(audioLink, { signal: AbortSignal.timeout(60000) });
+      if (!res.ok) throw new Error(`Vbee audio download HTTP ${res.status}`);
+      const bytes = Buffer.from(await res.arrayBuffer());
+      if (bytes.length === 0) throw new Error("No audio bytes received");
+      audioBuffer = bytes;
+    } catch (err) {
+      if (err instanceof VbeeError) throw err;
+      lastError = err;
+      console.warn("      ⚠️ Vbee not ready, checking again...", (err as Error)?.message || err);
+    }
+  }
+
+  fs.writeFileSync(outputPath, audioBuffer);
+  const durationSec = getAudioDuration(audioBuffer);
+  return {
+    sizeBytes: audioBuffer.length,
+    durationSec: Math.round(durationSec * 100) / 100,
+    durationInFrames: toFrames(durationSec),
+  };
+}
+
 /**
  * Batch generate voiceover for a topic script and write manifest
  */
@@ -391,6 +513,8 @@ export async function generateTopicVoices(
   if (provider === "cit") {
     const health = await checkCitHealth();
     console.log(`🔌 CIT Voice Studio: ${health.engine || "unknown engine"} @ ${health.sample_rate || "?"} Hz`);
+  } else if (provider === "vbee") {
+    getVbeeCredentials();
   }
 
   const results: GeneratedAudioResult[] = [];
@@ -455,6 +579,11 @@ export async function generateTopicVoices(
       ? {
           voice: process.env.CIT_TTS_VOICE || "(model default)",
           speed: parseOptionalNumber(process.env.CIT_TTS_SPEED) ?? 1.0,
+        }
+      : provider === "vbee"
+      ? {
+          voice: getVbeeVoice(),
+          speed: parseOptionalNumber(process.env.VBEE_SPEED) ?? 1.0,
         }
       : {
           voice: process.env.EDGE_TTS_VOICE || "vi-VN-HoaiMyNeural",

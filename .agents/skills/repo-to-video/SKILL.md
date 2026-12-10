@@ -87,7 +87,7 @@ Quy tắc nội dung:
 
 ## Bước 5: Sinh giọng đọc
 
-Provider chọn qua `TTS_PROVIDER` trong `.env`: `edge` (online, miễn phí, xuất `.mp3`) hoặc `cit` (CIT Voice Studio, offline, xuất `.wav`). Với `cit`, app phải đang mở; danh sách giọng ở `docs/cit-voice-studio.md`.
+Provider chọn qua `TTS_PROVIDER` trong `.env`: `edge` (online, miễn phí, xuất `.mp3`), `cit` (CIT Voice Studio, offline, xuất `.wav`) hoặc `vbee` (Vbee, online, xuất `.mp3`, trả phí theo ký tự: chốt lời thoại trước khi sinh giọng, cần `VBEE_APP_ID` và `VBEE_ACCESS_TOKEN`). Với `cit`, app phải đang mở; danh sách giọng ở `docs/cit-voice-studio.md`.
 
 Tạo `scripts/generate-<topic>-audio.ts` rồi chạy `npx tsx scripts/generate-<topic>-audio.ts`:
 
