@@ -31,7 +31,9 @@
     "build": "remotion bundle",
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc",
-    "tts": "tsx scripts/generate-tts.ts"
+    "tts": "tsx scripts/generate-tts.ts",
+    "papercraft:voice": "tsx scripts/papercraft-voice.ts",
+    "papercraft:film": "tsx scripts/papercraft-render.ts"
   },
   "sideEffects": [
     "*.css"

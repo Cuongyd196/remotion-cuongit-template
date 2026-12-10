@@ -38,7 +38,7 @@
 
 ## 1. Tính năng
 
-- **Bốn skill độc lập:** mỗi skill dùng riêng được, xoá skill này không ảnh hưởng tới skill khác.
+- **Năm skill độc lập:** mỗi skill dùng riêng được, xoá skill này không ảnh hưởng tới skill khác.
 - **Video bằng code:** dựng hình, chuyển động và bố cục bằng React và Remotion, nên dễ sửa và dùng lại.
 - **Hai lựa chọn giọng đọc:** Edge TTS (online, miễn phí) hoặc CIT Voice Studio (offline, giọng tiếng Việt).
 - **Thời lượng theo giọng đọc:** script đo độ dài từng file audio rồi tính số frame cho từng cảnh.
@@ -98,6 +98,7 @@ Mở [http://localhost:3000](http://localhost:3000) để xem video, rồi nghe 
 | `repo-to-video` | Giới thiệu một GitHub repo | Link GitHub hoặc `owner/repo` | Video 50-60s kèm ảnh chụp repo và bảng dữ kiện |
 | `comparison-video` | So sánh hai lựa chọn | `A vs B` | Video 50-60s, có kết luận chọn bên nào khi nào, kèm bảng dữ kiện |
 | `content-to-video` | Làm video từ nội dung có sẵn | URL, file `.txt` hoặc kịch bản dán | Video 50-60s có ghi nguồn, kèm bảng dữ kiện nếu là bài viết |
+| `papercraft-video` | Làm video giấy 3D có tiếng | Mô tả cảnh hoặc chủ đề | Video 30-60s có nhạc, giọng đọc và phụ đề |
 
 ### Cách gọi skill
 
@@ -152,6 +153,27 @@ Kịch bản gồm 6 cảnh: Hook, Vấn đề, Giải pháp, Quy trình, Lợi 
 
 > [!WARNING]
 > **Lưu ý bản quyền:** tin tức, bài báo và nội dung của người khác thường có bản quyền. Hãy nghiên cứu kỹ điều khoản của trang, quyền sử dụng và độ chính xác của thông tin trước khi làm và đăng video. Ghi nguồn không thay thế sự cho phép. Skill sẽ nhắc điều này trước khi bắt đầu, nhưng trách nhiệm kiểm tra thuộc về bạn.
+
+### `papercraft-video`
+
+```text
+/papercraft-video Điều gì xảy ra khi bạn mở một trang web
+/papercraft-video Quán cà phê sáng sớm cho tới tối
+```
+
+Dựng một thế giới bằng giấy 3D, tự gấp lên từ mặt giấy, rồi lồng giọng đọc và phụ đề. Phần dựng giấy dùng skill [papercraft](https://github.com/xikhar/papercraft) của Shikhar (giấy phép MIT).
+
+Cài thêm trước khi dùng:
+
+1. Skill papercraft: `npx skills add xikhar/papercraft`
+2. uv, để chạy công cụ render: [hướng dẫn cài](https://docs.astral.sh/uv/getting-started/installation/)
+
+Xem thử với video mẫu `MoTrangWeb`. Phim quá nặng để đưa lên git, nên bạn render một lần trên máy mình:
+
+```bash
+npm run papercraft:film -- MoTrangWeb
+npx remotion render MoTrangWeb out/MoTrangWeb.mp4
+```
 
 ## 4. Giọng đọc
 
@@ -225,6 +247,7 @@ npx remotion render DevVsDevops out/DevVsDevops.mp4
 | `CitVoiceStudioRepo` | `repo-to-video` | Giới thiệu repo CIT Voice Studio |
 | `DockerExplainer` | `remotion-topic-explainer` | Giải thích Docker |
 | `EmbedGoogleDriveVideo` | `content-to-video` | Hướng dẫn nhúng video Google Drive vào website, từ một bài trên blog của tác giả |
+| `MoTrangWeb` | `papercraft-video` | Điều gì xảy ra khi mở một trang web, cần render phim trước |
 
 ## 8. Cấu trúc dự án
 
@@ -233,6 +256,7 @@ remotion-cuongit-template/
 ├── .claude/skills/       # Skill cho Claude
 ├── .agents/skills/       # Skill cho Codex và Google Antigravity
 ├── docs/                 # Tài liệu API của CIT Voice Studio
+├── papercraft/           # Cảnh giấy và lời thoại của video papercraft
 ├── public/
 │   ├── audio/            # Giọng đọc của từng video
 │   ├── fonts/            # Font Be Vietnam Pro và giấy phép
@@ -241,9 +265,12 @@ remotion-cuongit-template/
 │   └── sfx/              # Hiệu ứng âm thanh
 ├── scripts/
 │   ├── generate-tts.ts   # Sinh giọng đọc, đo thời lượng, ghi manifest
-│   └── generate-sfx.ts   # Tổng hợp hiệu ứng âm thanh
+│   ├── generate-sfx.ts   # Tổng hợp hiệu ứng âm thanh
+│   ├── papercraft-voice.ts   # Sinh giọng đọc cho video papercraft
+│   └── papercraft-render.ts  # Render phim giấy
 ├── src/
 │   ├── sfx/              # Component SfxTrack
+│   ├── papercraft/       # Component NarratedFilm: phim, giọng và phụ đề
 │   ├── <TenVideo>/       # Mỗi video một thư mục
 │   └── Root.tsx          # Đăng ký các video
 └── remotion.config.ts
@@ -260,6 +287,8 @@ Kết quả render và dữ liệu nghiên cứu nằm trong `out/`, thư mục 
 | `400 Voice not found` | Sai tên giọng, tên có phân biệt dấu. Kiểm tra `CIT_TTS_VOICE`. |
 | Sửa lời thoại nhưng giọng không đổi | File audio cũ đang được dùng lại. Xoá file của cảnh đó rồi sinh lại. |
 | Một từ bị đọc sai hoặc đọc lặp | Viết lại câu để bỏ từ đó khỏi lời thoại, vẫn giữ trên màn hình. Hay gặp với tên tiếng Anh kèm số. |
+| `papercraft skill not found` | Chạy `npx skills add xikhar/papercraft` tại thư mục repo. |
+| Video papercraft hiện "Chưa có phim" | Chạy `npm run papercraft:film -- <TenVideo>`. |
 | Không có `audioData.ts` | Tạo thư mục `src/<TenVideo>/` trước khi chạy script sinh giọng. |
 
 ## 10. Sử dụng có trách nhiệm

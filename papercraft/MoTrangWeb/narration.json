@@ -1,0 +1,17 @@
+{
+  "duration": 45,
+  "lines": [
+    {"id":"01","at":0.4,"show":"Bạn gõ địa chỉ web rồi nhấn Enter. Chuyện gì xảy ra phía sau?","say":"Bạn gõ địa chỉ web rồi nhấn en tơ. Chuyện gì xảy ra phía sau?"},
+    {"id":"02","at":4.7,"show":"Yêu cầu của bạn bay đi|như một lá thư.","say":"Yêu cầu của bạn bay đi như một lá thư."},
+    {"id":"03","at":7.9,"show":"Trước hết, trình duyệt hỏi DNS: trang này ở đâu?","say":"Trước hết, trình duyệt hỏi đê en ét: trang này ở đâu?"},
+    {"id":"04","at":11.5,"show":"DNS như cuốn danh bạ: tra tên, trả về địa chỉ IP.","say":"Đê en ét như cuốn danh bạ: tra tên, trả về địa chỉ ai pi."},
+    {"id":"05","at":15.4,"show":"Có địa chỉ rồi, lá thư đi qua nhiều trạm trung chuyển."},
+    {"id":"06","at":18.9,"show":"Mỗi trạm là một bộ định tuyến, chỉ đường đi tiếp."},
+    {"id":"07","at":22.8,"show":"Tới nơi! Máy chủ đọc thư|và chuẩn bị trang web.","say":"Tới nơi! Máy chủ đọc thư và chuẩn bị trang web."},
+    {"id":"08","at":26.3,"show":"HTML, CSS, JavaScript được chia thành nhiều gói nhỏ.","say":"Hát tê em eo, xi ét ét, gia va cờ ríp, được chia thành nhiều gói nhỏ."},
+    {"id":"09","at":30.6,"show":"Trình duyệt nhận đủ, ghép từng mảnh lại với nhau."},
+    {"id":"10","at":34.2,"show":"Và trang web hiện ra!","say":"Và trang web hiện ra!"},
+    {"id":"11","at":37.9,"show":"Cả hành trình dài ấy|chỉ diễn ra trong chớp mắt.","say":"Cả hành trình dài ấy chỉ diễn ra trong chớp mắt."},
+    {"id":"12","at":41.2,"show":"Theo dõi kênh|để xem thêm các video khác nhé!","say":"Theo dõi kênh để xem thêm các video khác nhé!"}
+  ]
+}
