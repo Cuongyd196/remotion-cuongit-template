@@ -1,0 +1,108 @@
+{
+  "topic": "MoTrangWeb",
+  "provider": "cit",
+  "voice": "Hải Đăng",
+  "speed": 1.1,
+  "totalScenes": 12,
+  "totalDurationFrames": 1014,
+  "totalDurationSec": 33.8,
+  "scenes": [
+    {
+      "id": "01",
+      "text": "Bạn gõ địa chỉ web rồi nhấn en tơ. Chuyện gì xảy ra phía sau?",
+      "audioPath": "audio/MoTrangWeb/01.wav",
+      "sizeBytes": 314380,
+      "estimatedDurationSec": 3.27,
+      "durationInFrames": 109
+    },
+    {
+      "id": "02",
+      "text": "Yêu cầu của bạn bay đi như một lá thư.",
+      "audioPath": "audio/MoTrangWeb/02.wav",
+      "sizeBytes": 174744,
+      "estimatedDurationSec": 1.82,
+      "durationInFrames": 65
+    },
+    {
+      "id": "03",
+      "text": "Trước hết, trình duyệt hỏi đê en ét: trang này ở đâu?",
+      "audioPath": "audio/MoTrangWeb/03.wav",
+      "sizeBytes": 244562,
+      "estimatedDurationSec": 2.55,
+      "durationInFrames": 87
+    },
+    {
+      "id": "04",
+      "text": "Đê en ét như cuốn danh bạ: tra tên, trả về địa chỉ ai pi.",
+      "audioPath": "audio/MoTrangWeb/04.wav",
+      "sizeBytes": 328344,
+      "estimatedDurationSec": 3.42,
+      "durationInFrames": 113
+    },
+    {
+      "id": "05",
+      "text": "Có địa chỉ rồi, lá thư đi qua nhiều trạm trung chuyển.",
+      "audioPath": "audio/MoTrangWeb/05.wav",
+      "sizeBytes": 251544,
+      "estimatedDurationSec": 2.62,
+      "durationInFrames": 89
+    },
+    {
+      "id": "06",
+      "text": "Mỗi trạm là một bộ định tuyến, chỉ đường đi tiếp.",
+      "audioPath": "audio/MoTrangWeb/06.wav",
+      "sizeBytes": 237580,
+      "estimatedDurationSec": 2.47,
+      "durationInFrames": 85
+    },
+    {
+      "id": "07",
+      "text": "Tới nơi! Máy chủ đọc thư và chuẩn bị trang web.",
+      "audioPath": "audio/MoTrangWeb/07.wav",
+      "sizeBytes": 230598,
+      "estimatedDurationSec": 2.4,
+      "durationInFrames": 82
+    },
+    {
+      "id": "08",
+      "text": "Hát tê em eo, xi ét ét, gia va cờ ríp, được chia thành nhiều gói nhỏ.",
+      "audioPath": "audio/MoTrangWeb/08.wav",
+      "sizeBytes": 342308,
+      "estimatedDurationSec": 3.56,
+      "durationInFrames": 117
+    },
+    {
+      "id": "09",
+      "text": "Trình duyệt nhận đủ, ghép từng mảnh lại với nhau.",
+      "audioPath": "audio/MoTrangWeb/09.wav",
+      "sizeBytes": 202670,
+      "estimatedDurationSec": 2.11,
+      "durationInFrames": 74
+    },
+    {
+      "id": "10",
+      "text": "Và trang web hiện ra!",
+      "audioPath": "audio/MoTrangWeb/10.wav",
+      "sizeBytes": 111908,
+      "estimatedDurationSec": 1.16,
+      "durationInFrames": 45
+    },
+    {
+      "id": "11",
+      "text": "Cả hành trình dài ấy chỉ diễn ra trong chớp mắt.",
+      "audioPath": "audio/MoTrangWeb/11.wav",
+      "sizeBytes": 195688,
+      "estimatedDurationSec": 2.04,
+      "durationInFrames": 72
+    },
+    {
+      "id": "12",
+      "text": "Theo dõi kênh để xem thêm các video khác nhé!",
+      "audioPath": "audio/MoTrangWeb/12.wav",
+      "sizeBytes": 209652,
+      "estimatedDurationSec": 2.18,
+      "durationInFrames": 76
+    }
+  ],
+  "generatedAt": "2026-12-10T14:25:43.203Z"
+}

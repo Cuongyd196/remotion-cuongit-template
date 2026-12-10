@@ -40,7 +40,7 @@ The sample videos are in Vietnamese.
 
 ## 1. Features
 
-- **Four independent skills:** each works on its own, and removing one does not affect the others.
+- **Five independent skills:** each works on its own, and removing one does not affect the others.
 - **Video as code:** visuals, motion and layout are built with React and Remotion, so they are easy to edit and reuse.
 - **Two voice options:** Edge TTS (online, free) or CIT Voice Studio (offline, Vietnamese voices).
 - **Timing driven by the voice:** a script measures each audio file and calculates the frames for each scene.
@@ -100,6 +100,7 @@ Open [http://localhost:3000](http://localhost:3000) to watch the video, then lis
 | `repo-to-video` | Showcase a GitHub repo | GitHub link or `owner/repo` | 50-60s video with a repo screenshot and a fact sheet |
 | `comparison-video` | Compare two options | `A vs B` | 50-60s video that ends with when to pick each one, plus a fact sheet |
 | `content-to-video` | Turn existing content into a video | URL, `.txt` file or pasted script | 50-60s video that credits the source, plus a fact sheet for articles |
+| `papercraft-video` | Make a narrated 3D paper video | A scene or topic | 30-60s video with music, voiceover and captions |
 
 ### Calling a skill
 
@@ -154,6 +155,27 @@ The script has 6 scenes: Hook, Problem, Solution, Workflow, Benefits, and Outro 
 
 > [!WARNING]
 > **Copyright note:** news, articles and other people's content are usually copyrighted. Research the site's terms, your right to use the content, and its accuracy before you make and publish a video. Crediting the source does not replace permission. The skill reminds you before it starts, but checking is your responsibility.
+
+### `papercraft-video`
+
+```text
+/papercraft-video What happens when you open a web page
+/papercraft-video A coffee shop from early morning to night
+```
+
+Builds a 3D paper world that folds up from the page, then adds voiceover and captions. The paper scenes are built with the [papercraft](https://github.com/xikhar/papercraft) skill by Shikhar (MIT License).
+
+Install these first:
+
+1. The papercraft skill: `npx skills add xikhar/papercraft`
+2. uv, which runs the renderer: [installation guide](https://docs.astral.sh/uv/getting-started/installation/)
+
+Try it with the `MoTrangWeb` sample. The film is too large for git, so render it once on your machine:
+
+```bash
+npm run papercraft:film -- MoTrangWeb
+npx remotion render MoTrangWeb out/MoTrangWeb.mp4
+```
 
 ## 4. Voiceover
 
@@ -227,6 +249,7 @@ npx remotion render DevVsDevops out/DevVsDevops.mp4
 | `CitVoiceStudioRepo` | `repo-to-video` | Showcases the CIT Voice Studio repo |
 | `DockerExplainer` | `remotion-topic-explainer` | Explains Docker |
 | `EmbedGoogleDriveVideo` | `content-to-video` | Shows how to embed a Google Drive video in a website, from a post on the author's blog |
+| `MoTrangWeb` | `papercraft-video` | What happens when you open a web page; render the film first |
 
 ## 8. Project Structure
 
@@ -235,6 +258,7 @@ remotion-cuongit-template/
 ├── .claude/skills/       # Skills for Claude
 ├── .agents/skills/       # Skills for Codex and Google Antigravity
 ├── docs/                 # CIT Voice Studio API docs
+├── papercraft/           # Paper scenes and scripts of papercraft videos
 ├── public/
 │   ├── audio/            # Voiceover for each video
 │   ├── fonts/            # Be Vietnam Pro font and its license
@@ -243,9 +267,12 @@ remotion-cuongit-template/
 │   └── sfx/              # Sound effects
 ├── scripts/
 │   ├── generate-tts.ts   # Generates voiceover, measures duration, writes the manifest
-│   └── generate-sfx.ts   # Synthesizes the sound effects
+│   ├── generate-sfx.ts   # Synthesizes the sound effects
+│   ├── papercraft-voice.ts   # Generates voiceover for papercraft videos
+│   └── papercraft-render.ts  # Renders the paper film
 ├── src/
 │   ├── sfx/              # SfxTrack component
+│   ├── papercraft/       # NarratedFilm component: film, voice and captions
 │   ├── <VideoName>/      # One folder per video
 │   └── Root.tsx          # Registers the videos
 └── remotion.config.ts
@@ -262,6 +289,8 @@ Renders and research data go in `out/`, which is not tracked by git.
 | `400 Voice not found` | Wrong voice name. Names are accent-sensitive, so check `CIT_TTS_VOICE`. |
 | Edited a line but the voice did not change | The old audio file is being reused. Delete that scene's file and generate it again. |
 | A word is mispronounced or repeated | Rewrite the line to drop that word from the narration, and keep it on screen. This often happens with English names followed by a number. |
+| `papercraft skill not found` | Run `npx skills add xikhar/papercraft` in the repo folder. |
+| A papercraft video shows "Chưa có phim" (no film yet) | Run `npm run papercraft:film -- <VideoName>`. |
 | `audioData.ts` is missing | Create the `src/<VideoName>/` folder before running the voiceover script. |
 
 ## 10. Responsible Use
