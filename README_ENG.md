@@ -43,7 +43,7 @@ The sample videos are in Vietnamese.
 
 - **Five independent skills:** each works on its own, and removing one does not affect the others.
 - **Video as code:** visuals, motion and layout are built with React and Remotion, so they are easy to edit and reuse.
-- **Two voice options:** Edge TTS (online, free) or CIT Voice Studio (offline, Vietnamese voices).
+- **Three voice options:** CIT Voice Studio (offline, Vietnamese voices), Edge TTS (online, free) or Vbee (online, paid).
 - **Timing driven by the voice:** a script measures each audio file and calculates the frames for each scene.
 - **Ready-to-use sound effects:** synthesized in code, and spaced automatically so they do not clash.
 - **Built for phones:** 1080x1920 at 30fps, single-line captions, and a complete first frame that works as a thumbnail.
@@ -73,7 +73,7 @@ Copy-Item .env.example .env
 The two variables you will usually change in `.env`:
 
 ```env
-TTS_PROVIDER=cit             # cit | edge
+TTS_PROVIDER=cit             # cit | edge | vbee
 CHANNEL_NAME="CHANNEL NAME"  # shown on the badge at the top of the video
 ```
 
@@ -182,12 +182,14 @@ npx remotion render MoTrangWeb out/MoTrangWeb.mp4
 
 Choose with the `TTS_PROVIDER` variable in `.env`.
 
-| | Edge TTS (`edge`) | CIT Voice Studio (`cit`) |
-| :--- | :--- | :--- |
-| Runs | Online | Offline, on your machine |
-| Cost | Free, no API key | Free |
-| Extra install | No | Yes |
-| Format | `.mp3` | `.wav` |
+| | CIT Voice Studio (`cit`, default) | Edge TTS (`edge`) | Vbee (`vbee`) |
+| :--- | :--- | :--- | :--- |
+| Runs | Offline, on your machine | Online | Online |
+| Cost | Free | Free, no API key | Paid, needs an account and API key |
+| Extra install | Yes | No | No |
+| Format | `.wav` | `.mp3` | `.mp3` |
+
+When you change the voice or the provider, delete the old audio in `public/audio/<VideoName>/` and generate it again.
 
 **Edge TTS**
 
@@ -209,6 +211,21 @@ CIT_TTS_VOICE=Hải Đăng
 ```
 
 Voice list and API parameters: [docs/cit-voice-studio.md](docs/cit-voice-studio.md).
+
+**Vbee**
+
+1. Create an account at [vbee.vn](https://vbee.vn/?aff=cuongit96) (the author's referral link).
+2. Create an app at [studio.vbee.vn/apps](https://studio.vbee.vn/apps) to get an App ID and token. The token expires after the period you choose.
+3. Set in `.env`:
+
+```env
+TTS_PROVIDER=vbee
+VBEE_APP_ID=your_app_id
+VBEE_ACCESS_TOKEN=your_token
+VBEE_VOICE=hn_female_ngochuyen_full_48k-fhg
+```
+
+`VBEE_VOICE` is a voice code; browse and preview voices in [Vbee Studio](https://studio.vbee.vn). API docs: [vbee.vn/api-docs](https://vbee.vn/api-docs). Vbee charges per character, so finalize the script before generating the voiceover. See prices at [vbee.vn/pricing](https://vbee.vn/pricing).
 
 ## 5. Sound Effects
 
@@ -288,6 +305,8 @@ Renders and research data go in `out/`, which is not tracked by git.
 | Edge TTS returns `403` | The Edge server refused the request. Try another network, or switch to `TTS_PROVIDER=cit`. |
 | Cannot connect to CIT Voice Studio | Open the app, then check `CIT_TTS_BASE_URL`. |
 | `400 Voice not found` | Wrong voice name. Names are accent-sensitive, so check `CIT_TTS_VOICE`. |
+| `TTS_PROVIDER=vbee needs VBEE_APP_ID...` | Fill in `VBEE_APP_ID` and `VBEE_ACCESS_TOKEN` in `.env`. |
+| `Vbee HTTP 401` | The App ID or token is wrong, or the token has expired. Create a new app on Vbee to get another. |
 | Edited a line but the voice did not change | The old audio file is being reused. Delete that scene's file and generate it again. |
 | A word is mispronounced or repeated | Rewrite the line to drop that word from the narration, and keep it on screen. This often happens with English names followed by a number. |
 | `papercraft skill not found` | Run `npx skills add xikhar/papercraft` in the repo folder. |

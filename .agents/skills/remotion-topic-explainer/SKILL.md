@@ -10,7 +10,7 @@ This skill guides you in creating high-quality, 50–60 second short-form explai
 
 It combines:
 1. **Visual Best Practices** from `remotion-dev/skills` (frame-accurate springs, clamping interpolations, sequence composition, typography hierarchy).
-2. **AI Voiceover Synthesis** via `TTS_PROVIDER` in `.env`: `edge` (`edge-tts-universal`, online, free) or `cit` (**CIT Voice Studio**, offline Vietnamese studio voices - download at [github.com/Cuongyd196/cit-voice-studio](https://github.com/Cuongyd196/cit-voice-studio), API docs: `docs/cit-voice-studio.md`).
+2. **AI Voiceover Synthesis** via `TTS_PROVIDER` in `.env`: `edge` (`edge-tts-universal`, online, free), `vbee` (**Vbee**, online, paid) or `cit` (**CIT Voice Studio**, offline Vietnamese studio voices - download at [github.com/Cuongyd196/cit-voice-studio](https://github.com/Cuongyd196/cit-voice-studio), API docs: `docs/cit-voice-studio.md`).
 3. **Exact Timing Synchronization** mapping audio voiceover lengths directly into Remotion frame sequences.
 
 ---
@@ -32,12 +32,12 @@ A captivating short video follows the **Hook-Problem-Solution-Value-Outro** fram
 
 ---
 
-## 2. TTS Voiceover Generation (`edge` | `cit`)
+## 2. TTS Voiceover Generation (`edge` | `cit` | `vbee`)
 
 ### 2.1 Cấu hình Voice qua `.env`
 Đảm bảo file `.env` đã được cấu hình (đầy đủ xem `.env.example`):
 ```env
-TTS_PROVIDER=edge                    # edge | cit
+TTS_PROVIDER=edge                    # edge | cit | vbee
 TTS_OUTPUT_DIR=public/audio
 
 # Edge TTS (TTS_PROVIDER=edge)
@@ -54,6 +54,10 @@ CIT_TTS_SPEED=1.1                    # 0.5 - 2.0
 - App CIT Voice Studio phải đang mở. Script tự gọi `GET /health` trước khi sinh audio; nếu báo không kết nối được, nhắc người dùng mở app (hoặc tải tại [github.com/Cuongyd196/cit-voice-studio](https://github.com/Cuongyd196/cit-voice-studio)).
 - Lời thoại có thể chèn thẻ cảm xúc `[cười]`, `[thở dài]`, `[hắng giọng]` và thẻ nghỉ `[nghỉ 0.5s]` (không bị đọc thành tiếng). Không lạm dụng: tối đa 1 thẻ/cảnh.
 - Lỗi `400 Voice not found` = sai tên giọng (phân biệt dấu). Kiểm tra `CIT_TTS_VOICE`.
+
+**Khi `TTS_PROVIDER=vbee`** (trả phí theo ký tự):
+- Cần `VBEE_APP_ID` và `VBEE_ACCESS_TOKEN` trong `.env`. Thiếu thì báo người dùng, không tự đổi provider.
+- Chốt lời thoại với người dùng trước khi sinh giọng. Không chèn thẻ cảm xúc của CIT như `[cười]`.
 
 ### 2.2 Quy trình sinh file Audio
 Khi nhận chủ đề, tạo thư mục `src/<TopicName>/` trước, vì `src/<TopicName>/audioData.ts` chỉ được sinh khi thư mục này đã tồn tại. Sau đó tạo `scripts/generate-<topic>-audio.ts` và chạy để sinh audio:
@@ -195,7 +199,7 @@ Khi nhận được yêu cầu: *"Tạo video giải thích về [Chủ đề X]
 2. Viết lời thoại tiếng Việt tự nhiên, súc tích, câu ngắn (mỗi cảnh 15-30 từ).
 
 ### Bước 2: Sinh Giọng Đọc (TTS Generation)
-1. Đọc `TTS_PROVIDER` trong `.env` để biết đang dùng edge hay cit.
+1. Đọc `TTS_PROVIDER` trong `.env` để biết đang dùng edge, cit hay vbee.
 2. Tạo thư mục `src/<TopicName>/`, rồi tạo script `scripts/generate-<topic>-audio.ts` gọi `generateTopicVoices`, chạy `npx tsx scripts/generate-<topic>-audio.ts`.
 3. Lấy danh sách thời lượng frame thực tế từ `manifest.json` / `src/<TopicName>/audioData.ts`.
 

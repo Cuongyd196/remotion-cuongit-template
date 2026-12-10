@@ -1,6 +1,6 @@
 /**
  * Voice for a papercraft film: reads papercraft/<Name>/narration.json, voices every line with the provider in .env
- * (CIT Voice Studio or Edge TTS), checks each line ends before the next one starts, and writes
+ * (CIT Voice Studio, Edge TTS or Vbee), checks each line ends before the next one starts, and writes
  * src/<Name>/narration.ts for the composition.
  *
  *   npx tsx scripts/papercraft-voice.ts MoTrangWeb
